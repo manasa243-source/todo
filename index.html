@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Violeta — Elevate Your Productivity</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            violet: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+              900: '#4c1d95',
+              950: '#2e1065',
+            },
+            darkbg: {
+              900: '#0f0c1b',
+              800: '#17132a',
+              700: '#211c3a',
+              600: '#2d274e',
+            }
+          },
+          boxShadow: {
+            'glow-sm': '0 0 15px -3px rgba(139, 92, 246, 0.3)',
+            'glow-md': '0 0 25px -5px rgba(139, 92, 246, 0.4)',
+            'glow-lg': '0 0 35px -5px rgba(139, 92, 246, 0.5)',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 4s ease-in-out infinite',
+            'slide-down': 'slideDown 0.25s ease-out forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            slideDown: {
+              '0%': { opacity: '0', transform: 'translateY(-10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.5);
+    }
+    
+    /* Glassmorphic utilities */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(221, 214, 254, 0.5);
+    }
+    .dark .glass-card {
+      background: rgba(23, 19, 42, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(109, 40, 217, 0.25);
+    }
+
+    .glass-sidebar {
+      background: rgba(248, 246, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid rgba(221, 214, 254, 0.6);
+    }
+    .dark .glass-sidebar {
+      background: rgba(15, 12, 27, 0.85);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid rgba(109, 40, 217, 0.2);
+    }
+
+    /* Task transition classes */
+    .task-item {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .task-item:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+
+<body class="h-full bg-slate-50 dark:bg-darkbg-900 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 antialiased overflow-x-hidden selection:bg-violet-500 selection:text-white">
+
+  <div id="app" class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 glass-sidebar transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out flex flex-col justify-between p-5 overflow-y-auto max-h-screen shrink-0">
+      
+      <div class="flex-1">
+        <!-- Interactive User Profile Card -->
+        <div class="flex items-center justify-between mb-6 px-1">
+          <div id="profileCard" class="flex items-center gap-3 cursor-pointer group p-2.5 -m-1 rounded-2xl hover:bg-violet-100/70 dark:hover:bg-violet-900/30 transition-all border border-transparent hover:border-violet-300/50 dark:hover:border-violet-700/50 relative w-full" title="Click to edit profile & photo">
+            <div class="relative shrink-0">
+              <div id="profileAvatarContainer" class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-violet-600 via-violet-500 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-violet-500/30 overflow-hidden border-2 border-violet-200 dark:border-violet-700">
+                <img id="profileAvatarImg" src="" alt="Avatar" class="w-full h-full object-cover hidden" />
+                <i id="profileAvatarIcon" class="fa-solid fa-user text-lg"></i>
+              </div>
+              <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center text-[10px] shadow-md group-hover:scale-110 transition-transform border border-white dark:border-darkbg-900">
+                <i class="fa-solid fa-pen"></i>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <h1 id="profileNameDisplay" class="text-base font-extrabold tracking-tight truncate bg-clip-text text-transparent bg-gradient-to-r from-violet-700 via-violet-600 to-indigo-500 dark:from-violet-300 dark:to-indigo-300">
+                  Violeta
+                </h1>
+              </div>
+              <p id="profileCaptionDisplay" class="text-[11px] font-semibold text-violet-600/80 dark:text-violet-400/80 uppercase tracking-wider truncate mt-0.5">Focus & Flow</p>
+            </div>
+          </div>
+          <!-- Close button on Mobile -->
+          <button id="closeSidebarMobile" class="md:hidden text-slate-400 hover:text-violet-600 p-2 ml-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Quick Stats Badge -->
+        <div class="mb-6 p-3.5 rounded-2xl bg-violet-100/70 dark:bg-violet-950/40 border border-violet-200/50 dark:border-violet-800/40 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-violet-500/20 text-violet-600 dark:text-violet-300 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-fire"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Daily Streak</div>
+              <div class="text-xs font-bold text-violet-700 dark:text-violet-300" id="streakCount">3 Days 🔥</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400" id="completionRate">0%</span>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5">
+          <button data-filter="all" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-violet-600 text-white shadow-md shadow-violet-500/20">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-layer-group text-base"></i>
+              <span>All Tasks</span>
+            </div>
+            <span id="badge-all" class="text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-bold">0</span>
+          </button>
+
+          <button data-filter="today" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-violet-100/60 dark:hover:bg-violet-900/30 hover:text-violet-700 dark:hover:text-violet-300 transition-all">
+            <div class="flex items-center gap-3">
+              <i class="fa-regular fa-calendar-check text-base"></i>
+              <span>Today</span>
+            </div>
+            <span id="badge-today" class="text-xs px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-bold">0</span>
+          </button>
+
+          <button data-filter="important" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-violet-100/60 dark:hover:bg-violet-900/30 hover:text-violet-700 dark:hover:text-violet-300 transition-all">
+            <div class="flex items-center gap-3">
+              <i class="fa-regular fa-star text-base"></i>
+              <span>Important</span>
+            </div>
+            <span id="badge-important" class="text-xs px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-bold">0</span>
+          </button>
+
+          <button data-filter="completed" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-violet-100/60 dark:hover:bg-violet-900/30 hover:text-violet-700 dark:hover:text-violet-300 transition-all">
+            <div class="flex items-center gap-3">
+              <i class="fa-regular fa-circle-check text-base text-emerald-500"></i>
+              <span>Completed Work</span>
+            </div>
+            <span id="badge-completed" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold">0</span>
+          </button>
+        </nav>
+
+        <!-- Categories / Tags Section -->
+        <div class="mt-6 mb-4">
+          <div class="flex items-center justify-between px-2 mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Categories</span>
+            <button id="addCategoryBtn" class="text-violet-600 dark:text-violet-400 hover:text-violet-800 text-xs font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-plus"></i> New
+            </button>
+          </div>
+
+          <div id="categoryList" class="space-y-1 max-h-36 overflow-y-auto pr-1">
+            <!-- Dynamic Categories Rendered Here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Focus Timer Card -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-violet-700 via-violet-600 to-indigo-700 text-white shadow-xl shadow-violet-600/25 relative overflow-hidden shrink-0 border border-violet-400/20 mt-2">
+        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+        
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-stopwatch text-violet-200 text-xs"></i>
+            <span class="text-xs font-bold text-violet-100 tracking-wide uppercase">Focus Timer</span>
+          </div>
+          <span id="pomoStatus" class="text-[10px] px-2 py-0.5 rounded-full bg-white/20 font-bold uppercase tracking-wider">Ready</span>
+        </div>
+
+        <!-- Quick Duration Presets & Custom Input -->
+        <div class="flex items-center justify-between gap-1 mb-2 bg-black/20 p-1 rounded-xl">
+          <button data-time="25" class="pomo-preset-btn flex-1 py-1 rounded-lg text-[11px] font-bold bg-white/20 text-white transition-all hover:bg-white/30 active:scale-95">25m</button>
+          <button data-time="15" class="pomo-preset-btn flex-1 py-1 rounded-lg text-[11px] font-bold text-violet-200 transition-all hover:bg-white/20 hover:text-white active:scale-95">15m</button>
+          <button data-time="5" class="pomo-preset-btn flex-1 py-1 rounded-lg text-[11px] font-bold text-violet-200 transition-all hover:bg-white/20 hover:text-white active:scale-95">5m</button>
+          <button id="pomoCustomBtn" title="Set Custom Minutes" class="px-2 py-1 rounded-lg text-[11px] font-bold text-violet-200 hover:bg-white/20 hover:text-white transition-all">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </button>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="text-3xl font-black tracking-tight my-1 text-center font-mono drop-shadow-md text-white" id="pomoTime">25:00</div>
+
+        <!-- Timer Control Buttons -->
+        <div class="flex items-center justify-center gap-2 mt-2">
+          <button id="pomoStartBtn" class="flex-1 py-2 rounded-xl bg-white text-violet-700 hover:bg-violet-50 text-xs font-extrabold shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-play text-[10px]"></i> <span>Start</span>
+          </button>
+          
+          <button id="pomoPauseBtn" class="hidden flex-1 py-2 rounded-xl bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-extrabold shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-pause text-[10px]"></i> <span>Pause</span>
+          </button>
+
+          <button id="pomoResetBtn" title="Reset Timer" class="p-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-all active:scale-95 flex items-center justify-center">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden md:hidden"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col h-full overflow-y-auto relative">
+      
+      <!-- TOP NAVBAR -->
+      <header class="sticky top-0 z-20 glass-card border-b border-violet-100 dark:border-violet-900/30 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 shrink-0">
+        
+        <div class="flex items-center gap-3">
+          <!-- Mobile Sidebar Toggle -->
+          <button id="openSidebarMobile" class="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:text-violet-600 rounded-xl hover:bg-violet-100 dark:hover:bg-violet-900/40">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          
+          <!-- Search Bar -->
+          <div class="relative w-48 sm:w-72">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input 
+              type="text" 
+              id="searchInput" 
+              placeholder="Search tasks... (Ctrl + K)" 
+              class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100/80 dark:bg-darkbg-800 border border-slate-200 dark:border-violet-900/40 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 dark:text-slate-100 placeholder-slate-400 transition-all"
+            />
+          </div>
+        </div>
+
+        <!-- Right Action Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Sound Toggle Button -->
+          <button id="soundToggleBtn" title="Toggle Audio Feedback" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-violet-100 dark:hover:bg-violet-900/40 hover:text-violet-600 dark:hover:text-violet-400 transition-colors">
+            <i class="fa-solid fa-volume-high text-sm"></i>
+          </button>
+
+          <!-- Theme Toggle Button -->
+          <button id="themeToggleBtn" title="Toggle Theme" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-violet-100 dark:hover:bg-violet-900/40 hover:text-violet-600 dark:hover:text-violet-400 transition-colors">
+            <i class="fa-solid fa-moon text-sm dark:hidden"></i>
+            <i class="fa-solid fa-sun text-sm hidden dark:inline text-amber-400"></i>
+          </button>
+
+          <!-- Quick Add Button -->
+          <button id="quickAddBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-md shadow-violet-500/25 flex items-center gap-2 transition-transform active:scale-95">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span class="hidden sm:inline">New Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN BODY CONTAINER -->
+      <div class="p-4 sm:p-8 max-w-5xl w-full mx-auto space-y-6 flex-1">
+        
+        <!-- Dynamic Header Banner -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-widest mb-1">
+              <i class="fa-regular fa-clock"></i>
+              <span id="currentDateText">Today</span>
+            </div>
+            <h2 id="greetingText" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Good day, Violeta ✨
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Organize your ideas, focus on priorities, and conquer your day.
+            </p>
+          </div>
+
+          <!-- Overall Progress Ring Bar -->
+          <div class="w-full md:w-64 glass-card p-3.5 rounded-2xl flex items-center gap-4">
+            <div class="relative w-12 h-12 flex items-center justify-center">
+              <svg class="w-12 h-12 transform -rotate-90">
+                <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="4" class="text-violet-200 dark:text-violet-950" fill="transparent" />
+                <circle id="progressCircle" cx="24" cy="24" r="20" stroke="currentColor" stroke-width="4" class="text-emerald-500 transition-all duration-500 ease-out" fill="transparent" stroke-dasharray="125.6" stroke-dashoffset="125.6" stroke-linecap="round" />
+              </svg>
+              <span id="progressPercentage" class="absolute text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
+            </div>
+            <div class="flex-1">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200" id="progressSummaryTitle">0 of 0 Completed</div>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5" id="progressSummarySub">Keep momentum going!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK TASK CREATION CARD -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 shadow-xl shadow-violet-500/5 transition-all border border-violet-200/60 dark:border-violet-900/40">
+          <form id="addTaskForm" class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-6 h-6 rounded-lg border-2 border-dashed border-violet-400 dark:border-violet-500 flex items-center justify-center text-violet-500 text-xs shrink-0">
+                <i class="fa-solid fa-plus"></i>
+              </div>
+              <input 
+                type="text" 
+                id="taskTitleInput" 
+                placeholder="What needs to be done? (e.g. Finish design deck @Work #High)" 
+                required
+                class="w-full bg-transparent text-slate-800 dark:text-slate-100 placeholder-slate-400 text-base font-medium focus:outline-none"
+              />
+            </div>
+
+            <!-- Task Options Row (Tag, Priority, Due Date) -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-violet-100 dark:border-violet-900/30 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                
+                <!-- Category Select -->
+                <div class="relative">
+                  <select id="taskCategorySelect" class="appearance-none bg-slate-100 dark:bg-darkbg-800 text-slate-700 dark:text-slate-300 pl-3 pr-7 py-1.5 rounded-lg font-medium border border-slate-200 dark:border-violet-900/40 focus:outline-none focus:ring-1 focus:ring-violet-500 cursor-pointer">
+                    <!-- Populated dynamically -->
+                  </select>
+                  <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+                </div>
+
+                <!-- Priority Select -->
+                <div class="relative">
+                  <select id="taskPrioritySelect" class="appearance-none bg-slate-100 dark:bg-darkbg-800 text-slate-700 dark:text-slate-300 pl-3 pr-7 py-1.5 rounded-lg font-medium border border-slate-200 dark:border-violet-900/40 focus:outline-none focus:ring-1 focus:ring-violet-500 cursor-pointer">
+                    <option value="low">Low Priority</option>
+                    <option value="medium" selected>Medium Priority</option>
+                    <option value="high">🔥 High Priority</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+                </div>
+
+                <!-- Due Date Input -->
+                <input 
+                  type="date" 
+                  id="taskDueDateInput" 
+                  class="bg-slate-100 dark:bg-darkbg-800 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-lg font-medium border border-slate-200 dark:border-violet-900/40 focus:outline-none focus:ring-1 focus:ring-violet-500 cursor-pointer"
+                />
+              </div>
+
+              <button 
+                type="submit" 
+                class="px-4 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-lg shadow shadow-violet-500/20 active:scale-95 transition-all flex items-center gap-1.5 ml-auto"
+              >
+                <span>Add Task</span>
+                <i class="fa-solid fa-arrow-right text-[11px]"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- FILTER TABS & SORT CONTROLS -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
+          
+          <!-- Category Pills / Quick Filter Tabs -->
+          <div id="filterCategoryPills" class="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 text-xs">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Sort Selector -->
+          <div class="flex items-center gap-2 self-end sm:self-auto">
+            <span class="text-xs text-slate-400 font-medium">Sort by:</span>
+            <select id="sortBySelect" class="bg-transparent text-xs font-semibold text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer">
+              <option value="createdAt" class="dark:bg-darkbg-800">Date Created</option>
+              <option value="dueDate" class="dark:bg-darkbg-800">Due Date</option>
+              <option value="priority" class="dark:bg-darkbg-800">Priority</option>
+              <option value="alphabetical" class="dark:bg-darkbg-800">Alphabetical</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- TASK LIST CONTAINER -->
+        <div id="taskList" class="space-y-3 min-h-[250px]">
+          <!-- Tasks will be injected here via JavaScript -->
+        </div>
+
+        <!-- Empty Task State -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center glass-card rounded-2xl border-dashed border-2 border-violet-200 dark:border-violet-900/40">
+          <div class="w-16 h-16 rounded-3xl bg-violet-100 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center text-2xl mb-4 animate-float">
+            <i class="fa-solid fa-sparkles"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200">No tasks found</h3>
+          <p class="text-xs text-slate-400 dark:text-slate-500 max-w-sm mt-1">
+            You're all caught up! Enjoy your clean slate or create a new task to get started.
+          </p>
+        </div>
+
+      </div>
+
+      <footer class="mt-auto py-4 text-center text-xs text-slate-400 dark:text-slate-600 border-t border-violet-100/50 dark:border-violet-900/20">
+        Violeta Productivity Suite &bull; Clean & Modern Workspace
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- ADD CATEGORY MODAL -->
+  <div id="categoryModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 shadow-2xl transform scale-95 transition-transform duration-200" id="categoryModalCard">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-folder-plus text-violet-600"></i> New Category
+        </h3>
+        <button id="closeCategoryModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      
+      <form id="addCategoryForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Category Name</label>
+          <input type="text" id="catNameInput" required placeholder="e.g. Fitness, Side Project" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-darkbg-800 border border-slate-200 dark:border-violet-900/40 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Accent Color</label>
+          <div class="flex items-center gap-3" id="colorPickerGroup">
+            <button type="button" data-color="#8b5cf6" class="color-opt w-7 h-7 rounded-full bg-violet-500 ring-2 ring-offset-2 ring-violet-500"></button>
+            <button type="button" data-color="#3b82f6" class="color-opt w-7 h-7 rounded-full bg-blue-500"></button>
+            <button type="button" data-color="#10b981" class="color-opt w-7 h-7 rounded-full bg-emerald-500"></button>
+            <button type="button" data-color="#f59e0b" class="color-opt w-7 h-7 rounded-full bg-amber-500"></button>
+            <button type="button" data-color="#ec4899" class="color-opt w-7 h-7 rounded-full bg-pink-500"></button>
+            <button type="button" data-color="#06b6d4" class="color-opt w-7 h-7 rounded-full bg-cyan-500"></button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelCategoryBtn" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-darkbg-800 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white rounded-xl shadow shadow-violet-500/30">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="profileModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 shadow-2xl transform scale-95 transition-transform duration-200" id="profileModalCard">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-pen text-violet-600"></i> Customize Profile
+        </h3>
+        <button id="closeProfileModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      
+      <form id="profileForm" class="space-y-4">
+        <!-- Picture Upload & Preview -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Profile Picture</label>
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-violet-100 dark:bg-darkbg-800 border-2 border-dashed border-violet-400/60 flex items-center justify-center overflow-hidden shrink-0 relative">
+              <img id="profilePreviewImg" src="" class="w-full h-full object-cover hidden" alt="Profile Preview" />
+              <i id="profilePreviewIcon" class="fa-solid fa-camera text-violet-500 text-xl"></i>
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <label class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-2 transition-all shadow-md shadow-violet-500/20 active:scale-95">
+                <i class="fa-solid fa-upload"></i> Upload Photo
+                <input type="file" id="profilePicInput" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="removePicBtn" class="text-xs text-rose-500 hover:underline block font-medium">Remove Picture</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Your Name</label>
+          <input type="text" id="profileNameInput" required placeholder="e.g. Alex Rivers or Violeta" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-darkbg-800 border border-slate-200 dark:border-violet-900/40 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Caption / Status</label>
+          <input type="text" id="profileCaptionInput" placeholder="e.g. Focus & Flow, Product Designer" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-darkbg-800 border border-slate-200 dark:border-violet-900/40 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelProfileBtn" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-darkbg-800 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white rounded-xl shadow shadow-violet-500/30">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 glass-card px-4 py-3 rounded-2xl shadow-xl border-l-4 border-violet-600 flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastIcon" class="text-violet-600 text-lg">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <div>
+      <div id="toastTitle" class="text-xs font-bold text-slate-800 dark:text-slate-100">Notification</div>
+      <div id="toastMessage" class="text-[11px] text-slate-500 dark:text-slate-400">Action completed successfully</div>
+    </div>
+  </div>
+
+  <script>
+    /* Violeta Todo App Logic */
+    
+    // Web Audio Synthesizer sound generator
+    class AudioFeedback {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+
+      playComplete() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+
+      playAdd() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now); // A4
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.1); // A5
+
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+    }
+
+    const audio = new AudioFeedback();
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'work', name: 'Work', color: '#8b5cf6', icon: 'fa-briefcase' },
+      { id: 'personal', name: 'Personal', color: '#ec4899', icon: 'fa-user' },
+      { id: 'study', name: 'Study', color: '#3b82f6', icon: 'fa-graduation-cap' },
+      { id: 'fitness', name: 'Fitness', color: '#10b981', icon: 'fa-heart-pulse' },
+    ];
+
+    const DEFAULT_TASKS = [
+      {
+        id: '1',
+        title: 'Design Violet Theme Wireframes for Mobile',
+        categoryId: 'work',
+        priority: 'high',
+        dueDate: new Date().toISOString().split('T')[0],
+        completed: false,
+        starred: true,
+        subtasks: [
+          { id: 'sub1', title: 'Pick primary violet palette', completed: true },
+          { id: 'sub2', title: 'Create glassmorphism card components', completed: false }
+        ],
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: '2',
+        title: 'Morning 5K Jog & Hydration Track',
+        categoryId: 'fitness',
+        priority: 'medium',
+        dueDate: new Date().toISOString().split('T')[0],
+        completed: true,
+        starred: false,
+        subtasks: [],
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: '3',
+        title: 'Read Chapter 4 of Atomic Habits',
+        categoryId: 'personal',
+        priority: 'low',
+        dueDate: '',
+        completed: false,
+        starred: false,
+        subtasks: [],
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    // Application State
+    let tasks = JSON.parse(localStorage.getItem('violeta_tasks')) || DEFAULT_TASKS;
+    let categories = JSON.parse(localStorage.getItem('violeta_categories')) || DEFAULT_CATEGORIES;
+    let userProfile = JSON.parse(localStorage.getItem('violeta_profile')) || {
+      name: 'Violeta',
+      caption: 'Focus & Flow',
+      picture: ''
+    };
+    let currentFilter = 'all'; // 'all', 'today', 'important', 'completed'
+    let selectedCategory = 'all'; // 'all' or categoryId
+    let searchQuery = '';
+    let sortBy = 'createdAt';
+    let selectedColorForCat = '#8b5cf6';
+
+    // Pomodoro State
+    let pomoTimer = null;
+    let pomoSecondsLeft = 25 * 60;
+    let pomoIsRunning = false;
+
+    function setupTheme() {
+      const savedTheme = localStorage.getItem('violeta_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('violeta_theme', isDark ? 'dark' : 'light');
+    }
+
+    function renderProfile() {
+      const nameEl = document.getElementById('profileNameDisplay');
+      const captionEl = document.getElementById('profileCaptionDisplay');
+      const avatarImg = document.getElementById('profileAvatarImg');
+      const avatarIcon = document.getElementById('profileAvatarIcon');
+
+      if (nameEl) nameEl.innerText = userProfile.name || 'Violeta';
+      if (captionEl) captionEl.innerText = userProfile.caption || 'Focus & Flow';
+
+      if (userProfile.picture) {
+        if (avatarImg) {
+          avatarImg.src = userProfile.picture;
+          avatarImg.classList.remove('hidden');
+        }
+        if (avatarIcon) avatarIcon.classList.add('hidden');
+      } else {
+        if (avatarImg) avatarImg.classList.add('hidden');
+        if (avatarIcon) avatarIcon.classList.remove('hidden');
+      }
+
+      updateDateAndGreeting();
+    }
+
+    function updateDateAndGreeting() {
+      const greetingText = document.getElementById('greetingText');
+      const currentDateText = document.getElementById('currentDateText');
+
+      const now = new Date();
+      const hour = now.getHours();
+      let greeting = 'Good day';
+      if (hour < 12) greeting = 'Good morning';
+      else if (hour < 18) greeting = 'Good afternoon';
+      else greeting = 'Good evening';
+
+      const userName = userProfile.name || 'Achiever';
+      if (greetingText) greetingText.innerText = `${greeting}, ${userName} ✨`;
+
+      const options = { weekday: 'long', month: 'short', day: 'numeric' };
+      if (currentDateText) currentDateText.innerText = `Today, ${now.toLocaleDateString('en-US', options)}`;
+    }
+
+    function showToast(title, message, isGreen = false) {
+      const toast = document.getElementById('toast');
+      const toastTitle = document.getElementById('toastTitle');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      if (toastTitle) toastTitle.innerText = title;
+      if (toastMessage) toastMessage.innerText = message;
+
+      if (toastIcon) {
+        if (isGreen) {
+          toastIcon.className = "text-emerald-500 text-lg";
+          toastIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        } else {
+          toastIcon.className = "text-violet-600 text-lg";
+          toastIcon.innerHTML = '<i class="fa-solid fa-sparkles"></i>';
+        }
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function saveState() {
+      localStorage.setItem('violeta_tasks', JSON.stringify(tasks));
+      localStorage.setItem('violeta_categories', JSON.stringify(categories));
+      updateBadgesAndProgress();
+    }
+
+    function renderCategoryOptions() {
+      const select = document.getElementById('taskCategorySelect');
+      if (!select) return;
+      select.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
+
+    function renderCategoriesInSidebar() {
+      const list = document.getElementById('categoryList');
+      if (!list) return;
+
+      list.innerHTML = categories.map(cat => {
+        const catTaskCount = tasks.filter(t => t.categoryId === cat.id && !t.completed).length;
+        const isSelected = selectedCategory === cat.id;
+
+        return `
+          <button onclick="filterByCategory('${cat.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${isSelected ? 'bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-bold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-darkbg-800'}">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+              <span class="truncate">${cat.name}</span>
+            </div>
+            ${catTaskCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-slate-200/60 dark:bg-darkbg-800 text-[10px] text-slate-500 font-bold">${catTaskCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('filterCategoryPills');
+      if (!container) return;
+
+      let html = `
+        <button onclick="filterByCategory('all')" class="px-3 py-1.5 rounded-xl font-semibold text-xs transition-all ${selectedCategory === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm' : 'bg-slate-100 dark:bg-darkbg-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'}">
+          All Tags
+        </button>
+      `;
+
+      html += categories.map(cat => {
+        const active = selectedCategory === cat.id;
+        return `
+          <button onclick="filterByCategory('${cat.id}')" class="px-3 py-1.5 rounded-xl font-semibold text-xs transition-all flex items-center gap-1.5 shrink-0 ${active ? 'bg-violet-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-darkbg-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'}" style="${active ? '' : `border-left: 3px solid ${cat.color}`}">
+            <span>${cat.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function filterByCategory(catId) {
+      selectedCategory = catId;
+      renderCategoriesInSidebar();
+      renderCategoryPills();
+      renderTasks();
+    }
+
+    function updateBadgesAndProgress() {
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const allCount = tasks.filter(t => !t.completed).length;
+      const todayCount = tasks.filter(t => t.dueDate === todayStr && !t.completed).length;
+      const importantCount = tasks.filter(t => t.starred && !t.completed).length;
+      const completedCount = tasks.filter(t => t.completed).length;
+
+      document.getElementById('badge-all').innerText = allCount;
+      document.getElementById('badge-today').innerText = todayCount;
+      document.getElementById('badge-important').innerText = importantCount;
+      document.getElementById('badge-completed').innerText = completedCount;
+
+      // Progress Calculation
+      const total = tasks.length;
+      const pct = total === 0 ? 0 : Math.round((completedCount / total) * 100);
+
+      const circle = document.getElementById('progressCircle');
+      const progressPercentage = document.getElementById('progressPercentage');
+      const progressSummaryTitle = document.getElementById('progressSummaryTitle');
+
+      if (progressPercentage) progressPercentage.innerText = `${pct}%`;
+      if (progressSummaryTitle) progressSummaryTitle.innerText = `${completedCount} of ${total} Completed`;
+
+      if (circle) {
+        const circumference = 2 * Math.PI * 20; // r=20 -> ~125.66
+        const offset = circumference - (pct / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+      }
+
+      const completionRate = document.getElementById('completionRate');
+      if (completionRate) completionRate.innerText = `${pct}% Done`;
+    }
+
+    function getFilteredTasks() {
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      return tasks.filter(t => {
+        // Filter Navigation Tab
+        if (currentFilter === 'today' && t.dueDate !== todayStr) return false;
+        if (currentFilter === 'important' && !t.starred) return false;
+        if (currentFilter === 'completed' && !t.completed) return false;
+
+        // Filter Category
+        if (selectedCategory !== 'all' && t.categoryId !== selectedCategory) return false;
+
+        // Search Query
+        if (searchQuery.trim() !== '') {
+          const q = searchQuery.toLowerCase();
+          return t.title.toLowerCase().includes(q);
+        }
+
+        return true;
+      }).sort((a, b) => {
+        if (sortBy === 'priority') {
+          const pMap = { high: 3, medium: 2, low: 1 };
+          return pMap[b.priority] - pMap[a.priority];
+        }
+        if (sortBy === 'dueDate') {
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return new Date(a.dueDate) - new Date(b.dueDate);
+        }
+        if (sortBy === 'alphabetical') {
+          return a.title.localeCompare(b.title);
+        }
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      const emptyState = document.getElementById('emptyState');
+      if (!list) return;
+
+      const filtered = getFilteredTasks();
+
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+      }
+
+      // Separate into active and completed for visual clarity if showing 'all'
+      const activeTasks = filtered.filter(t => !t.completed);
+      const completedTasks = filtered.filter(t => t.completed);
+
+      let html = '';
+
+      if (activeTasks.length > 0) {
+        html += activeTasks.map(t => renderTaskCard(t)).join('');
+      }
+
+      if (completedTasks.length > 0) {
+        if (currentFilter !== 'completed' && activeTasks.length > 0) {
+          html += `
+            <div class="pt-6 pb-2 flex items-center gap-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i> Completed Work (${completedTasks.length})
+              </span>
+              <div class="h-px bg-emerald-200 dark:bg-emerald-950/60 flex-1"></div>
+            </div>
+          `;
+        }
+        html += completedTasks.map(t => renderTaskCard(t)).join('');
+      }
+
+      list.innerHTML = html;
+    }
+
+    function renderTaskCard(t) {
+      const cat = categories.find(c => c.id === t.categoryId) || { name: 'General', color: '#8b5cf6' };
+      const isDone = t.completed;
+
+      const priorityBadge = {
+        high: '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-bold text-[10px]">High</span>',
+        medium: '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-bold text-[10px]">Medium</span>',
+        low: '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 dark:bg-darkbg-800 dark:text-slate-400 font-medium text-[10px]">Low</span>'
+      }[t.priority] || '';
+
+      const subtasksDone = (t.subtasks || []).filter(s => s.completed).length;
+      const subtasksTotal = (t.subtasks || []).length;
+
+      return `
+        <div class="task-item glass-card p-4 rounded-2xl border transition-all ${isDone ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300/60 dark:border-emerald-800/40 opacity-90' : 'border-violet-100 dark:border-violet-900/30'}">
+          <div class="flex items-start justify-between gap-3">
+            
+            <!-- Custom Checkbox -->
+            <label class="relative flex items-center p-0.5 cursor-pointer mt-0.5 shrink-0">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')" class="peer sr-only custom-check" />
+              <div class="w-5 h-5 rounded-lg border-2 border-slate-300 dark:border-slate-600 peer-checked:bg-emerald-500 peer-checked:border-emerald-500 flex items-center justify-center text-white text-xs transition-all">
+                <i class="fa-solid fa-check text-[10px] ${isDone ? 'block' : 'hidden'}"></i>
+              </div>
+            </label>
+
+            <!-- Task Main Content -->
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md text-white" style="background-color: ${cat.color}">${cat.name}</span>
+                ${priorityBadge}
+                ${t.dueDate ? `<span class="text-[10px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar text-[9px]"></i> ${t.dueDate}</span>` : ''}
+              </div>
+
+              <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-100 ${isDone ? 'line-through text-emerald-700/80 dark:text-emerald-400/80' : ''}">
+                ${escapeHtml(t.title)}
+              </h4>
+
+              <!-- Subtasks Progress bar if exists -->
+              ${subtasksTotal > 0 ? `
+                <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-violet-900/20">
+                  <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mb-1 font-semibold">
+                    <span>Subtasks</span>
+                    <span>${subtasksDone}/${subtasksTotal}</span>
+                  </div>
+                  <div class="space-y-1">
+                    ${t.subtasks.map(s => `
+                      <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <input type="checkbox" ${s.completed ? 'checked' : ''} onchange="toggleSubtask('${t.id}', '${s.id}')" class="rounded accent-emerald-500 cursor-pointer" />
+                        <span class="${s.completed ? 'line-through text-slate-400' : ''}">${escapeHtml(s.title)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Task Right Action Buttons -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleStar('${t.id}')" title="Star Task" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 transition-colors">
+                <i class="fa-${t.starred ? 'solid text-amber-400' : 'regular'} fa-star text-sm"></i>
+              </button>
+
+              <button onclick="deleteTask('${t.id}')" title="Delete Task" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition-colors">
+                <i class="fa-regular fa-trash-can text-sm"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function toggleTaskComplete(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+
+      t.completed = !t.completed;
+
+      if (t.completed) {
+        audio.playComplete();
+        confetti({
+          particleCount: 40,
+          spread: 60,
+          origin: { y: 0.8 },
+          colors: ['#10b981', '#34d399', '#8b5cf6']
+        });
+        showToast('Work Completed! 🎉', 'Task marked as completed.', true);
+      }
+
+      saveState();
+      renderTasks();
+      renderCategoriesInSidebar();
+    }
+
+    function toggleStar(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.starred = !t.starred;
+      saveState();
+      renderTasks();
+    }
+
+    function toggleSubtask(taskId, subId) {
+      const t = tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const sub = t.subtasks.find(s => s.id === subId);
+      if (!sub) return;
+      sub.completed = !sub.completed;
+      saveState();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveState();
+      renderTasks();
+      renderCategoriesInSidebar();
+      showToast('Task Removed', 'The task has been deleted.');
+    }
+
+    function setupPomodoro() {
+      const pomoTime = document.getElementById('pomoTime');
+      const pomoStartBtn = document.getElementById('pomoStartBtn');
+      const pomoPauseBtn = document.getElementById('pomoPauseBtn');
+      const pomoResetBtn = document.getElementById('pomoResetBtn');
+      const pomoStatus = document.getElementById('pomoStatus');
+      const pomoCustomBtn = document.getElementById('pomoCustomBtn');
+
+      let currentTotalSeconds = 25 * 60;
+
+      function updatePomoDisplay() {
+        const mins = Math.floor(pomoSecondsLeft / 60);
+        const secs = pomoSecondsLeft % 60;
+        if (pomoTime) {
+          pomoTime.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+      }
+
+      function startTimer() {
+        if (pomoIsRunning) return;
+        pomoIsRunning = true;
+        pomoStatus.innerText = 'Focusing';
+        pomoStatus.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-400 text-slate-900 font-bold uppercase tracking-wider animate-pulse';
+
+        pomoStartBtn.classList.add('hidden');
+        pomoPauseBtn.classList.remove('hidden');
+
+        pomoTimer = setInterval(() => {
+          if (pomoSecondsLeft > 0) {
+            pomoSecondsLeft--;
+            updatePomoDisplay();
+          } else {
+            clearInterval(pomoTimer);
+            pomoIsRunning = false;
+            audio.playComplete();
+            confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+            showToast('Pomodoro Complete!', 'Great job on staying focused! Take a short break.');
+            resetTimer();
+          }
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        if (!pomoIsRunning) return;
+        clearInterval(pomoTimer);
+        pomoIsRunning = false;
+        pomoStatus.innerText = 'Paused';
+        pomoStatus.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-bold uppercase tracking-wider';
+
+        pomoPauseBtn.classList.add('hidden');
+        pomoStartBtn.classList.remove('hidden');
+      }
+
+      function resetTimer() {
+        clearInterval(pomoTimer);
+        pomoIsRunning = false;
+        pomoSecondsLeft = currentTotalSeconds;
+        pomoStatus.innerText = 'Ready';
+        pomoStatus.className = 'text-[10px] px-2 py-0.5 rounded-full bg-white/20 font-bold uppercase tracking-wider';
+
+        pomoPauseBtn.classList.add('hidden');
+        pomoStartBtn.classList.remove('hidden');
+        updatePomoDisplay();
+      }
+
+      // Presets
+      document.querySelectorAll('.pomo-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pomo-preset-btn').forEach(b => b.classList.remove('bg-white/20', 'text-white'));
+          btn.classList.add('bg-white/20', 'text-white');
+
+          const mins = parseInt(btn.dataset.time, 10);
+          currentTotalSeconds = mins * 60;
+          pomoSecondsLeft = currentTotalSeconds;
+          resetTimer();
+        });
+      });
+
+      // Custom Minutes
+      if (pomoCustomBtn) {
+        pomoCustomBtn.addEventListener('click', () => {
+          const val = prompt('Enter custom focus duration in minutes (1 - 120):', '30');
+          const mins = parseInt(val, 10);
+          if (mins && mins > 0 && mins <= 120) {
+            currentTotalSeconds = mins * 60;
+            pomoSecondsLeft = currentTotalSeconds;
+            resetTimer();
+            showToast('Custom Timer Set', `Focus timer set to ${mins} minutes.`);
+          }
+        });
+      }
+
+      if (pomoStartBtn) pomoStartBtn.addEventListener('click', startTimer);
+      if (pomoPauseBtn) pomoPauseBtn.addEventListener('click', pauseTimer);
+      if (pomoResetBtn) pomoResetBtn.addEventListener('click', resetTimer);
+
+      updatePomoDisplay();
+    }
+
+    function setupEventListeners() {
+      // Profile Modal Listeners
+      const profileCard = document.getElementById('profileCard');
+      const profileModal = document.getElementById('profileModal');
+      const profileModalCard = document.getElementById('profileModalCard');
+      const closeProfileModal = document.getElementById('closeProfileModal');
+      const cancelProfileBtn = document.getElementById('cancelProfileBtn');
+      const profileForm = document.getElementById('profileForm');
+      const profilePicInput = document.getElementById('profilePicInput');
+      const profilePreviewImg = document.getElementById('profilePreviewImg');
+      const profilePreviewIcon = document.getElementById('profilePreviewIcon');
+      const removePicBtn = document.getElementById('removePicBtn');
+
+      let tempPicData = userProfile.picture || '';
+
+      function openProfileModal() {
+        document.getElementById('profileNameInput').value = userProfile.name || '';
+        document.getElementById('profileCaptionInput').value = userProfile.caption || '';
+        tempPicData = userProfile.picture || '';
+
+        if (tempPicData) {
+          profilePreviewImg.src = tempPicData;
+          profilePreviewImg.classList.remove('hidden');
+          profilePreviewIcon.classList.add('hidden');
+        } else {
+          profilePreviewImg.classList.add('hidden');
+          profilePreviewIcon.classList.remove('hidden');
+        }
+
+        profileModal.classList.remove('opacity-0', 'pointer-events-none');
+        profileModalCard.classList.remove('scale-95');
+      }
+
+      function closeProfModal() {
+        profileModal.classList.add('opacity-0', 'pointer-events-none');
+        profileModalCard.classList.add('scale-95');
+      }
+
+      if (profileCard) profileCard.addEventListener('click', openProfileModal);
+      if (closeProfileModal) closeProfileModal.addEventListener('click', closeProfModal);
+      if (cancelProfileBtn) cancelProfileBtn.addEventListener('click', closeProfModal);
+
+      if (profilePicInput) {
+        profilePicInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+              tempPicData = evt.target.result;
+              profilePreviewImg.src = tempPicData;
+              profilePreviewImg.classList.remove('hidden');
+              profilePreviewIcon.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+
+      if (removePicBtn) {
+        removePicBtn.addEventListener('click', () => {
+          tempPicData = '';
+          profilePreviewImg.classList.add('hidden');
+          profilePreviewIcon.classList.remove('hidden');
+          if (profilePicInput) profilePicInput.value = '';
+        });
+      }
+
+      if (profileForm) {
+        profileForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('profileNameInput').value.trim();
+          const caption = document.getElementById('profileCaptionInput').value.trim();
+
+          userProfile = {
+            name: name || 'Violeta',
+            caption: caption || 'Focus & Flow',
+            picture: tempPicData
+          };
+
+          localStorage.setItem('violeta_profile', JSON.stringify(userProfile));
+          renderProfile();
+          closeProfModal();
+          showToast('Profile Updated ✨', 'Your customized profile has been saved.');
+        });
+      }
+
+      // Add Task Form Submit
+      document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('taskTitleInput');
+        const title = titleInput.value.trim();
+        if (!title) return;
+
+        const categoryId = document.getElementById('taskCategorySelect').value;
+        const priority = document.getElementById('taskPrioritySelect').value;
+        const dueDate = document.getElementById('taskDueDateInput').value;
+
+        const newTask = {
+          id: Date.now().toString(),
+          title,
+          categoryId,
+          priority,
+          dueDate,
+          completed: false,
+          starred: false,
+          subtasks: [],
+          createdAt: new Date().toISOString()
+        };
+
+        tasks.unshift(newTask);
+        audio.playAdd();
+        saveState();
+        renderTasks();
+        renderCategoriesInSidebar();
+
+        titleInput.value = '';
+        showToast('Task Created ✨', 'Added to your task list.');
+      });
+
+      // Quick Add Header Button focus
+      document.getElementById('quickAddBtn').addEventListener('click', () => {
+        document.getElementById('taskTitleInput').focus();
+      });
+
+      // Search Input
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderTasks();
+      });
+
+      // Shortcut key Ctrl + K for search
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // Sort Selector
+      document.getElementById('sortBySelect').addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        renderTasks();
+      });
+
+      // Navigation Filter Buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => {
+            b.classList.remove('bg-violet-600', 'text-white', 'shadow-md', 'shadow-violet-500/20');
+            b.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-violet-100/60', 'dark:hover:bg-violet-900/30');
+          });
+
+          btn.classList.add('bg-violet-600', 'text-white', 'shadow-md', 'shadow-violet-500/20');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-violet-100/60', 'dark:hover:bg-violet-900/30');
+
+          currentFilter = btn.dataset.filter;
+          renderTasks();
+          if (window.innerWidth < 768) closeSidebar();
+        });
+      });
+
+      // Theme Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+      // Sound Toggle
+      const soundBtn = document.getElementById('soundToggleBtn');
+      soundBtn.addEventListener('click', () => {
+        audio.enabled = !audio.enabled;
+        soundBtn.classList.toggle('text-violet-600', audio.enabled);
+        soundBtn.classList.toggle('text-slate-400', !audio.enabled);
+        showToast('Audio Feedback', audio.enabled ? 'Sound turned ON 🔔' : 'Sound muted 🔇');
+      });
+
+      // Mobile Sidebar open/close
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      
+      document.getElementById('openSidebarMobile').addEventListener('click', () => {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarOverlay.classList.remove('hidden');
+      });
+
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        sidebarOverlay.classList.add('hidden');
+      }
+
+      document.getElementById('closeSidebarMobile').addEventListener('click', closeSidebar);
+      sidebarOverlay.addEventListener('click', closeSidebar);
+
+      // Add Category Modal
+      const categoryModal = document.getElementById('categoryModal');
+      document.getElementById('addCategoryBtn').addEventListener('click', () => {
+        categoryModal.classList.remove('opacity-0', 'pointer-events-none');
+        document.getElementById('categoryModalCard').classList.remove('scale-95');
+      });
+
+      function closeCatModal() {
+        categoryModal.classList.add('opacity-0', 'pointer-events-none');
+        document.getElementById('categoryModalCard').classList.add('scale-95');
+      }
+
+      document.getElementById('closeCategoryModal').addEventListener('click', closeCatModal);
+      document.getElementById('cancelCategoryBtn').addEventListener('click', closeCatModal);
+
+      // Category color choices
+      document.querySelectorAll('.color-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('ring-2', 'ring-offset-2', 'ring-violet-500'));
+          opt.classList.add('ring-2', 'ring-offset-2', 'ring-violet-500');
+          selectedColorForCat = opt.dataset.color;
+        });
+      });
+
+      // Category Form Submit
+      document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('catNameInput');
+        const name = nameInput.value.trim();
+        if (!name) return;
+
+        const newCat = {
+          id: 'cat_' + Date.now(),
+          name,
+          color: selectedColorForCat,
+          icon: 'fa-folder'
+        };
+
+        categories.push(newCat);
+        saveState();
+        renderCategoryOptions();
+        renderCategoriesInSidebar();
+        renderCategoryPills();
+
+        nameInput.value = '';
+        closeCatModal();
+        showToast('Category Added', `Created "${name}" category.`);
+      });
+
+      setupPomodoro();
+    }
+
+    function init() {
+      setupTheme();
+      renderProfile();
+      updateDateAndGreeting();
+      renderCategoryOptions();
+      renderCategoriesInSidebar();
+      renderCategoryPills();
+      renderTasks();
+      updateBadgesAndProgress();
+      setupEventListeners();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
